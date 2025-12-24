@@ -1,5 +1,3 @@
-## Settings
-
 - **Cover Removal Scope** — Choose which tokens are affected when cover is cleared: *All Tokens on Scene*, *Combatants Only*, or *Player-Owned Tokens Only*.
 - **Clear Cover on Combat Updates** — When rounds/turns/initiative change, remove cover according to the selected scope.
 - **Clear Cover on Token Movement (Combat Only)** — When a token moves during active combat, remove cover according to the selected scope.
