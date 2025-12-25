@@ -75,7 +75,7 @@ api.setLibraryMode(enabled)
 
 Query or toggle a *library mode* flag. When library mode is enabled, Simple Cover 5e will still provide cover calculations via the API, but will not automatically apply Active Effects or mutate roll configuration on its own. The setting is stored as a world setting and is intentionally not shown in the UI; it is meant to be controlled by integrating modules (or GMs via console).
 
-### Get Ignore Cover
+### Eval Ignore Cover Rules
 
 ```js
 api.getIgnoreCover(activity, cover)
@@ -87,6 +87,17 @@ Resolve the effective cover level for an activity, including Simple Cover 5e’s
 In *Library Mode*, ignore-cover item properties are not automatically taken into account by Simple Cover 5e’s automation. Integrations can either:
 - pass `activity` to `getCover(...)` / `getCoverForTargets(...)`, or
 - call `getIgnoreCover(activity, cover)` manually and apply the returned `{ cover, bonus }` as desired.
+
+### Get LOS
+
+```js
+api.getLOS(attackerDoc, targetDoc, ctx)
+// returns: { hasLOS: boolean, targetLosPoints: Array<{ x: number, y: number, blocked: boolean }> }
+```
+
+Check whether the target is in **line of sight (LoS)**. The LoS test mirrors Foundry’s vision check: a single origin at the attacker’s vision-source position and a 3×3 sampling grid around the target’s center. If `hasLos` is `false`, then the target is not visible and is blocked.
+
+The array `targetLosPoints` is used only for debugging purposes.
 
 ## Ready Hook
 
