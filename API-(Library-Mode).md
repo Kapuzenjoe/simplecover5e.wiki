@@ -1,45 +1,94 @@
 Simple Cover 5e exposes a small API that other modules can use to query cover without relying on Active Effects or automatic roll mutation. The API is available via the module entry:
 
-
 ```js
 const sc = game.modules.get("simplecover5e")?.api;
 ```
 
-### API Surface
+## API Surface
+### Get Cover
 
 ```js
-api.getCover({ attacker, target, scene?, debug? })
+api.getCover({ attacker, target, scene?, debug?, losCheck?, activity? })
 ```
 
-Compute cover between a single attacker and target. Returns an object like:
+Compute cover between a single attacker and a single target. This returns `null` if inputs are invalid; otherwise it returns a result object.
+ - `debug`: `null` uses the module Debug setting; `true` forces debug on; `false` forces it off.
+ - `losCheck`: when `true`, an additional wall LoS check is performed; if LoS fails, the result is forced to **Total Cover**.
+ - `activity`: when provided, Simple Cover 5e applies ignore-cover rules to the computed cover before returning.
+
+**Return Shape:**
 
 ```js
-const { cover } = sc.getCover({ attacker, target });
-// cover is "none", "half", or "threeQuarters"
+{
+  cover: "none" | "half" | "threeQuarters" | "total",
+  bonus: 0 | 2 | 5 | null,
+  debugSegments?: any[],
+  debugTokenShapes?: any[]
+}
 ```
+
+**Example:**
 
 ```js
-api.getCoverForTargets({ attacker, targets?, scene?, debug? })
+const result = sc.getCover({ attacker, target, losCheck: true });
+if (result) {
+  // result.cover is "none", "half", "threeQuarters", or "total"
+  // result.bonus is 0|2|5|null (null for total cover)
+  console.log(result.cover, result.bonus);
+}
 ```
 
-Convenience helper to compute cover for an attacker against multiple targets (or the current user’s selected targets if `targets` is omitted). Returns an array of `{ target, result }` pairs.
+### Get Cover for multiple Targets
 
 ```js
-api.getLibraryMode() / api.setLibraryMode(enabled)
+api.getCoverForTargets({ attacker, targets?, scene?, debug?, losCheck?, activity? })
 ```
 
-Query or toggle a "library mode" flag. When library mode is enabled, Simple Cover 5e will still provide cover calculations via the API, but will not automatically apply Active Effects or mutate roll configuration on its own. The setting is stored as a world setting and is intentionally not shown in the UI; it is meant to be controlled by integrating modules (or GMs via console).
+Compute cover for a single attacker against multiple targets. If `targets` is omitted, the function defaults to the current user’s targeted tokens. Returns an array of entries:
+
+**Return Shape:**
 
 ```js
-api.getIgnoreCover(activity, coverId) 
-// @returns {{ coverId: ("none"|"half"|"threeQuarters"|"total"), bonus: (number|null) }}
+{
+  target: Token | TokenDocument,
+  result: { cover, bonus, debugSegments?, debugTokenShapes? },
+  los: { hasLOS: boolean, targetLosPoints: Array<{ x: number, y: number, blocked: boolean }> }
+}
 ```
 
-Returns the effective cover id (e.g. `half`) plus its associated AC/DEX bonus for the given `activity` based on Simple Cover 5e’s ignore rules.
+**Example:**
 
-In "Library Mode", the *Ignore Cover* item properties are not automatically taken into account. Integrations should call this helper to evaluate ignore-cover logic (including the Ignore Cover item property and feat-based checks such as Sharpshooter / Spell Sniper) before applying any cover modifiers.
+```js
+const entries = sc.getCoverForTargets({ attacker, losCheck: true });
 
-### Ready Hook
+for (const { target, result, los } of entries) {
+  console.log(target.name, result.cover, los.hasLOS);
+}
+```
+
+### Set/Get Library Mode
+
+```js
+api.getLibraryMode() 
+api.setLibraryMode(enabled)
+```
+
+Query or toggle a *library mode* flag. When library mode is enabled, Simple Cover 5e will still provide cover calculations via the API, but will not automatically apply Active Effects or mutate roll configuration on its own. The setting is stored as a world setting and is intentionally not shown in the UI; it is meant to be controlled by integrating modules (or GMs via console).
+
+### Get Ignore Cover
+
+```js
+api.getIgnoreCover(activity, cover)
+// returns: { cover: ("none"|"half"|"threeQuarters"|"total"), bonus: (number|null) }
+```
+
+Resolve the effective cover level for an activity, including Simple Cover 5e’s ignore-cover rules (e.g. item properties and feat-based checks such as Sharpshooter / Spell Sniper).
+
+In *Library Mode*, ignore-cover item properties are not automatically taken into account by Simple Cover 5e’s automation. Integrations can either:
+- pass `activity` to `getCover(...)` / `getCoverForTargets(...)`, or
+- call `getIgnoreCover(activity, cover)` manually and apply the returned `{ cover, bonus }` as desired.
+
+## Ready Hook
 
 Consumers can also subscribe to a dedicated hook to safely attach to the API regardless of module load order:
 
