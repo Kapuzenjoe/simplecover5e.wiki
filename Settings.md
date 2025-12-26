@@ -97,10 +97,6 @@ Creature heights are used to treat tokens as 3D blockers during cover evaluation
 
 When the **Wall Height** module is active, Simple Cover 5e uses Wall Height’s per-token LOS height instead of these defaults.
 
-### Configure Creature Heights (Menu)
-
-A GM-only configuration menu allows you to adjust the default height values for each creature size category and reset them back to module defaults.
-
 ## Hover (Client UI)
 
 ### Hover Cover Display
