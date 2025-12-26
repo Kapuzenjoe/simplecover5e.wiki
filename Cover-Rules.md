@@ -7,11 +7,6 @@ Simple Cover 5e evaluates cover in two stages:
 1. **Geometric cover result** (engine): returns a cover level (`none`, `half`, `threeQuarters`) and its associated bonus (+0 / +2 / +5).
 2. **Rule adjustments** (rules layer): can override or skip cover based on item properties, actor flags, feats, and optional settings.
 
-The rules layer returns the **effective cover**:
-
-- `cover`: `"none" | "half" | "threeQuarters" | "total"`
-- `bonus`: `0 | 2 | 5 | null` (Total Cover uses `null`)
-
 ## Fixed Rules
 
 These rules are always applied when relevant.
@@ -61,7 +56,7 @@ For `actionType === "rsak" || "msak"` and cover is exactly `half`:
 - If the attacker has an equipped **and attuned** *Wand of the War Mage*, half cover is ignored (`none`, bonus `0`)
 
 Detection:
-- Item name matches `/wand of the war mage/i`
+- Item name matches `wand of the war mage`
 
 ## Optional Rules (Module Settings)
 
@@ -144,4 +139,4 @@ Simple Cover 5e also supports actor-scoped overrides via flags:
 
 You can set these flags via Active Effects by adding a change with the appropriate key, for example:
 
-- `flags.simplecover5e.ignoreAllCover` CUSTOM `true`
+```flags.simplecover5e.ignoreAllCover CUSTOM true```
