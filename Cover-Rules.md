@@ -56,7 +56,8 @@ For `actionType === "rsak" || "msak"` and cover is exactly `half`:
 - If the attacker has an equipped **and attuned** *Wand of the War Mage*, half cover is ignored (`none`, bonus `0`)
 
 Detection:
-- Item name matches `wand of the war mage`
+- Item name matches `wand of the war mage` **or**
+- By `system.identifier === "1-wand-of-the-war-mage" || "wand-of-the-war-mage"`
 
 ## Optional Rules (Module Settings)
 
