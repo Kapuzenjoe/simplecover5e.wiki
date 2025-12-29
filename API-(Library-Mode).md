@@ -91,13 +91,22 @@ In *Library Mode*, ignore-cover item properties are not automatically taken into
 ### Get LOS
 
 ```js
-api.getLOS(attackerDoc, targetDoc, ctx)
+api.getLOS(attackerDoc, targetDoc, ctx = null)
 // returns: { hasLOS: boolean, targetLosPoints: Array<{ x: number, y: number, blocked: boolean }> }
 ```
 
-Check whether the target is in **line of sight (LoS)**. The LoS test mirrors Foundry’s vision check: a single origin at the attacker’s vision-source position and a 3×3 sampling grid around the target’s center. If `hasLos` is `false`, then the target is not visible and is blocked.
+Check whether the target is in **line of sight (LoS)**. The LoS test mirrors Foundry’s vision check: a single origin at the attacker’s vision-source position and a 3×3 sampling grid around the target’s center. If `hasLos` is `false`, then the target is not visible and is blocked. The `ctx` value is optional. 
 
 The array `targetLosPoints` is used only for debugging purposes.
+
+### Get Token to Token Distance
+
+```js
+  api.getTokenTokenDistance(sourceToken, targetToken)
+  //returns: {number}
+```
+
+Measure the minimal 3D distance between two tokens in scene grid units.
 
 ## Ready Hook
 
