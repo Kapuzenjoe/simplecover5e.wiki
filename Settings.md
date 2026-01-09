@@ -91,6 +91,24 @@ Controls how tokens are approximated on gridless scenes for distance and cover:
 - **Circular**  
   Tokens are treated as circular footprints for cover sampling and distance logic.
 
+### Engine Rules
+
+These settings fine-tune the engine’s **pixel-based geometry** used for cover and los checks. They help avoid “corner grazing” artifacts by moving sampling points inward and by slightly shrinking creature occluder bounds.
+
+All values are **integer pixels only** and **cannot be set below 0**. Additionally, each value is capped at **max 30% of the current grid size**.
+
+- **Attacker Inset (px)** 
+  Moves the attacker’s sampling points from the raw token corners toward the token center.
+  **Default:** 1
+
+- **Target Inset (px)** 
+  Moves the target’s sampling points from the raw token corners toward the token center.
+  **Default:** 3
+
+- **Occluder Inset (px)**
+  Shrinks the creature occluder bounding box slightly, making creature blocking less overly strict at edges.
+  **Default:** 3 
+
 ## Creature Heights (3D Cover)
 
 Creature heights are used to treat tokens as 3D blockers during cover evaluation. You can configure default heights per creature size category.
