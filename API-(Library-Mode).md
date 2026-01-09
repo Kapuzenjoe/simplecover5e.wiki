@@ -11,7 +11,7 @@ const sc = game.modules.get("simplecover5e")?.api;
 api.getCover({ attacker, target, scene?, debug?, losCheck?, activity? })
 ```
 
-Compute cover between a single attacker and a single target. This returns `null` if inputs are invalid; otherwise it returns a result object.
+Compute cover between a single attacker (Token|TokenDocument) or a position object (`{ x, y, elevation? }`) and a single target (Token|TokenDocument). This returns `null` if inputs are invalid; otherwise it returns a result object.
  - `debug`: `null` uses the module Debug setting; `true` forces debug on; `false` forces it off.
  - `losCheck`: when `true`, an additional wall LoS check is performed; if LoS fails, the result is forced to **Total Cover**.
  - `activity`: when provided, Simple Cover 5e applies ignore-cover rules to the computed cover before returning.
@@ -38,13 +38,22 @@ if (result) {
 }
 ```
 
+```js
+const result = sc.getCover({attacker: {x: 4160, y: 3040}, target: tarDoc, losCheck:true});
+if (result) {
+  // result.cover is "none", "half", "threeQuarters", or "total"
+  // result.bonus is 0|2|5|null (null for total cover)
+  console.log(result.cover, result.bonus);
+}
+```
+
 ### Get Cover for multiple Targets
 
 ```js
 api.getCoverForTargets({ attacker, targets?, scene?, debug?, losCheck?, activity? })
 ```
 
-Compute cover for a single attacker against multiple targets. If `targets` is omitted, the function defaults to the current user’s targeted tokens. Returns an array of entries:
+Compute cover for a single attacker (Token|TokenDocument) or a position object (`{ x, y, elevation? }`) against multiple targets (Token[]|TokenDocument[]|null}). If `targets` is omitted, the function defaults to the current user’s targeted tokens. Returns an array of entries:
 
 **Return Shape:**
 
