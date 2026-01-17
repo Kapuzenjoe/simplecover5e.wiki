@@ -1,6 +1,11 @@
 This page explains the available settings in Simple Cover 5e, what they do, and which options you can choose from.
 
-## Cover Application & Cleanup
+## Configure Cover Automation
+Configure cover automation and what information is shown in roll dialogs. If **Library Mode** is enabled, all automation is disabled and this menu is locked.
+
+### Cover Hints
+
+When enabled, the module shows the current cover status in attack and saving throw roll dialogs.
 
 ### Cover Removal Scope
 
