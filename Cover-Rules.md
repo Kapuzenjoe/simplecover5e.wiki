@@ -136,8 +136,19 @@ Simple Cover 5e also supports actor-scoped overrides via flags:
 - `flags.simplecover5e.ignoreHalfCover`  
   If computed cover is `half`, ignore it (`none` / `0`)
 
+- `flags.simplecover5e.upgradeCover.all`
+  Upgrade the computed cover level for this actor by 1 or 2 steps (numeric value: 1 or 2). Applies to both attack rolls and saving throws.
+
+- `flags.simplecover5e.upgradeCover.attack`
+  Upgrade the computed cover level for this actor by 1 or 2 steps (numeric value: 1 or 2) for attack rolls only.
+
+- `flags.simplecover5e.upgradeCover.save`
+  Upgrade the computed cover level for this actor by 1 or 2 steps (numeric value: 1 or 2) for saving throws only.
+
 ### Adding flags via Active Effects
 
 You can set these flags via Active Effects by adding a change with the appropriate key, for example:
 
-```flags.simplecover5e.ignoreAllCover CUSTOM true```
+```flags.simplecover5e.ignoreAllCover ADD true```
+
+```flags.simplecover5e.upgradeCover.all ADD 2```
