@@ -117,6 +117,19 @@ The array `targetLosPoints` is used only for debugging purposes.
 
 Measure the minimal 3D distance between two tokens in scene grid units.
 
+### Set Dialog Note 
+
+Add a note (icon + label + hint) to the next Roll Configuration Dialog for current roll workflow.
+
+```js
+api.setDialogNote(dialogConfig, { icon = "", label = "", hint = "" } = {}) 
+```
+
+- dialogConfig: `object` - The dialog configuration object provided by DnD5e pre-roll V2 hooks.
+- icon: `string` - A Font Awesome class string, e.g. `"fa-solid fa-circle-info"`.
+- label: `string` - The note label text, e.g. `"Half Cover"`.
+- hint: `string` - The hint HTML/text, e.g. `"+2 to save rolls."`.
+
 ## Ready Hook
 
 Consumers can also subscribe to a dedicated hook to safely attach to the API regardless of module load order:
