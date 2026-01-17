@@ -59,6 +59,14 @@ Detection:
 - Item name matches `wand of the war mage` **or**
 - By `system.identifier === "1-wand-of-the-war-mage" || "wand-of-the-war-mage"`
 
+### Spell: Sacred Flame 
+If the computed cover is **not** total, cover is automatically ignored for saving throws.
+
+Detection:
+- By item name `"Sacred Flame"` **or**
+- By `system.identifier === "sacred-flame"`
+
+
 ## Optional Rules (Module Settings)
 
 These rules can be enabled/disabled via module settings (see the Settings page).
