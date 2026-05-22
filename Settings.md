@@ -56,7 +56,7 @@ Simple Cover 5e provides a dedicated configuration menu for rules that influence
 
 ### Cover Rules
 
-These settings enable or disable optional cover rules. This page lists what can be configured; the mechanical rule details are documented in [Cover Rules](rules.md).
+These settings enable or disable optional cover rules. This page lists what can be configured; the mechanical rule details are documented in [Cover Rules](cover-rules.md).
 
 - **Wall Line of Sight Check**
   Performs an additional wall-only line-of-sight check.
