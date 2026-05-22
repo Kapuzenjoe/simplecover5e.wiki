@@ -1,21 +1,37 @@
-This page explains the available settings in Simple Cover 5e, what they do, and which options you can choose from.
+This page explains the available settings in Simple Cover 5e and the options each setting provides.
 
 ## Configure Cover Automation
+
 Configure cover automation and what information is shown in roll dialogs. If **Library Mode** is enabled, all automation is disabled and this menu is locked.
 
 ### Cover Hints
 
-When enabled, the module shows the current cover status in attack and saving throw roll dialogs.
+Controls whether the module shows the current cover result in attack and saving throw roll dialogs.
+
+- **Never**
+  No cover hint is shown.
+- **Only When Cover Applies** (default)
+  A cover hint is shown only when the target has cover.
+- **Always**
+  A cover hint is shown for every evaluated target.
+
+### GM Chat Cover Change Indicators
+
+When enabled, the GM chat view shows a warning icon on attack target rows and saving throw totals when cover is changed manually in the roll dialog.
+
+### Library Mode
+
+When enabled, Simple Cover 5e acts as a cover provider only. Cover calculations remain available through the API, but automatic roll handling, cover effects, and roll dialog mutations are disabled. Some integrations, such as Midi-QOL with `simplecover5e` selected as its cover calculation mode, may cause Simple Cover 5e to behave as library-only during their workflows.
 
 ### Cover Removal Scope
 
 Choose which tokens are affected when cover effects are cleared:
 
-- **All Tokens on Scene**  
+- **All Tokens on Scene**
   Clears cover from every token on the current scene.
-- **Combatants Only** (default)  
+- **Combatants Only** (default)
   Clears cover only from tokens currently in the combat tracker.
-- **Player-Owned Tokens Only**  
+- **Player-Owned Tokens Only**
   Clears cover only from tokens that are player-owned.
 
 ### Apply Cover Only In Combat
@@ -24,7 +40,7 @@ When enabled, Simple Cover 5e only performs automatic cover calculation while a 
 
 ### Clear Cover on Combat Updates
 
-When enabled, cover effects are automatically cleared whenever the combat state changes (for example: turn changes, round changes, or initiative updates). The affected tokens depend on **Cover Removal Scope**.
+When enabled, cover effects are automatically cleared when the active combat turn changes. The affected tokens depend on **Cover Removal Scope**.
 
 ### Clear Cover on Token Movement
 
@@ -40,39 +56,28 @@ Simple Cover 5e provides a dedicated configuration menu for rules that influence
 
 ### Cover Rules
 
-#### Wall Line of Sight Check
+These settings enable or disable optional cover rules. This page lists what can be configured; the mechanical rule details are documented in [Cover Rules](rules.md).
 
-When enabled, the module performs an additional *wall-only* line-of-sight check against sight-blocking walls. This helps detect situations where the target is fully blocked by walls.
+- **Wall Line of Sight Check**
+  Performs an additional wall-only line-of-sight check.
 
-#### Limit Cover from Creatures to Half Cover
+- **Limit Cover from Creatures to Half Cover**
+  Prevents creatures from granting more than Half Cover on their own.
 
-When enabled, creatures can grant **at most Half Cover**.  
-If any cover line is blocked purely by creatures, the target gains Half Cover, but **never** Three-Quarters Cover from creatures alone. Walls still follow the normal cover thresholds.
+- **Ignore Cover from Friendly Tokens**
+  Ignores friendly creature blockers during cover evaluation.
 
-#### Prone Creature Height Adjustment
+- **Prone Creature Height Adjustment**
+  Controls how prone creatures are treated for 3D cover. Options are **None** (default), **Treat as one size smaller**, and **Treat as half as tall**.
 
-Controls how prone creatures are treated for 3D cover evaluation:
+- **Ignore Cover for All Area Effects**
+  Skips cover checks for activities that use an area template.
 
-- **None** (default)  
-  Prone creatures keep their normal height for cover.
-- **Treat as one size smaller**  
-  Prone creatures are treated as one size category smaller for their blocking height.
-- **Treat as half as tall**  
-  Prone creatures are treated as half their normal height.
+- **Ignore Cover for Ranged AoE Templates**
+  Skips cover checks for ranged activities that create an area effect.
 
-When the *Wall Height* module is active, “Treat as one size smaller” falls back to “half as tall”.
-
-#### Ignore Cover for All Area Effects
-
-When enabled, cover is skipped for any activity that uses an area template (AoE). If a template is present, no cover is calculated for that roll.
-
-#### Ignore Cover for Ranged AoE Templates
-
-When enabled, cover is skipped for activities that create an area effect at range (for example: Fireball). This is intended for effects that are placed at a distant point rather than traveling directly to a target.
-
-#### Ignore Cover for Ranged Space Targeting
-
-When enabled, cover is skipped when an activity targets a space at range. This is commonly useful for summon features/spells, where the actual effect should be resolved from the summoned creature rather than from the source feature/spell.
+- **Ignore Cover for Ranged Space Targeting**
+  Skips cover checks when an activity targets a space at range.
 
 ### Measurement Rules
 
@@ -80,45 +85,62 @@ When enabled, cover is skipped when an activity targets a space at range. This i
 
 Choose how distance is measured on gridless scenes:
 
-- **Center to center**  
-  Measures from token center to token center.
-- **Edge to edge** (default)  
-  Measures the minimal distance between token edges.
-- **Source edge to target center**  
-  Measures from the source token edge to the target token center.
+- **Distance to Target Space** (default)
+  Uses Foundry grid path measurement against the token spaces. This is intended to stay close to square/hex grid measurement with the global diagonal setting set to **Exact**.
+- **Distance Between Tokens**
+  Measures the shortest distance between token boundaries.
 
 #### Gridless Token Shape
 
-Controls how tokens are approximated on gridless scenes for distance and cover:
+Controls how newly created tokens on gridless scenes are shaped for distance and cover:
 
-- **Square** (default)  
-  Tokens are treated as square footprints.
-- **Circular**  
-  Tokens are treated as circular footprints for cover sampling and distance logic.
+- **No change** (default)
+  Token shapes are left unchanged.
+- **Rectangle**
+  Tokens are treated as rectangular footprints.
+- **Ellipse**
+  Tokens are treated as elliptical footprints.
+
+#### Apply Gridless Shape to Existing Tokens
+
+The button next to **Gridless Token Shape** explicitly applies the selected shape to existing tokens. You can choose whether to update only the current scene or all gridless scenes.
 
 ### Engine Rules
 
-These settings fine-tune the engine’s **pixel-based geometry** used for cover and los checks. They help avoid “corner grazing” artifacts by moving sampling points inward and by slightly shrinking creature occluder bounds.
+These settings fine-tune the engine's **pixel-based geometry** used for cover and LoS checks. They help avoid corner-grazing artifacts by moving sampling points inward and by slightly shrinking creature occluder bounds.
 
 All values are **integer pixels only** and **cannot be set below 0**. Additionally, each value is capped at **max 30% of the current grid size**.
 
-- **Attacker Inset (px)** 
-  Moves the attacker’s sampling points from the raw token corners toward the token center.
+- **Attacker Inset (px)**
+  Moves the attacker's sampling points from the raw token corners toward the token center.
   **Default:** 1
 
-- **Target Inset (px)** 
-  Moves the target’s sampling points from the raw token corners toward the token center.
+- **Target Inset (px)**
+  Moves the target's sampling points from the raw token corners toward the token center.
   **Default:** 3
 
 - **Occluder Inset (px)**
   Shrinks the creature occluder bounding box slightly, making creature blocking less overly strict at edges.
-  **Default:** 3 
+  **Default:** 6
+
+#### Filtered Target Points
+
+Controls how target test points removed by token clipping affect cover evaluation.
+
+- **Treat as Blocked** (default)
+  Removed target points count as blocked.
+- **Treat as Clear**
+  Removed target points count as clear.
+- **Dynamic Threshold**
+  Keeps the current Half Cover behavior, but grants Three-Quarters Cover when at least three-quarters of the remaining lines are blocked instead of always using the full target shape.
 
 ## Creature Heights (3D Cover)
 
-Creature heights are used to treat tokens as 3D blockers during cover evaluation. You can configure default heights per creature size category.
+Creature heights are used to treat tokens as 3D blockers during cover evaluation.
 
-When the **Wall Height** module is active, Simple Cover 5e uses Wall Height’s per-token LOS height instead of these defaults.
+Simple Cover 5e uses Foundry V14's native token depth (`token.document.depth`) together with the scene grid distance. The old configurable Creature Heights menu is no longer used.
+
+Wall Height wall bounds can still affect wall blocking while that integration remains supported, but Wall Height no longer replaces creature height data.
 
 ## Hover (Client UI)
 
@@ -126,11 +148,11 @@ When the **Wall Height** module is active, Simple Cover 5e uses Wall Height’s 
 
 Controls whether and how cover information and distance are shown when hovering a token:
 
-- **Disabled**  
+- **Disabled**
   No hover label is shown.
-- **Cover icons only**  
+- **Cover icons only**
   Shows a cover icon if cover applies.
-- **Cover icons and distance** (default)  
+- **Cover icons and distance** (default)
   Shows a cover icon (if any) and a distance label.
 
 ### Hover Label Position
@@ -159,4 +181,3 @@ When enabled, Simple Cover 5e draws helper visuals on the canvas while computing
 - Markers for line-of-sight sample points (when LoS checks are enabled)
 
 This is intended for troubleshooting and verifying how cover is being calculated.
-
