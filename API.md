@@ -9,14 +9,14 @@ const sc = game.modules.get("simplecover5e")?.api;
 ### Get Cover
 
 ```js
-api.getCover({ attacker, target, scene?, debug?, losCheck?, activity?, includeEmbeddedCover? })
+api.getCover({ attacker, target, scene?, debug?, activity?, attackMode?, includeEmbeddedCover? })
 ```
 
 Compute cover between a single attacker (`Token | TokenDocument`) or a position object (`{ x, y, elevation? }`) and a single target (`Token | TokenDocument`). This returns `null` if inputs are invalid; otherwise it returns a result object.
 
 - `debug`: `null` uses the module Debug setting; `true` forces debug on; `false` forces it off.
-- `losCheck`: when `true`, an additional wall LoS check is performed; if LoS fails, the result is forced to **Total Cover**.
 - `activity`: when provided, Simple Cover 5e applies ignore-cover rules to the computed cover before returning.
+- `attackMode`: the dnd5e attack mode of the roll, for example `thrown`. It decides whether a melee weapon attack counts as a ranged attack for ignore-cover rules such as Sharpshooter. Only used together with `activity`.
 - `includeEmbeddedCover`: when `true`, embedded cover effects on the target actor are treated as manual cover. This lets effects such as Swallow's Total Cover take priority over calculated cover before activity-based ignore-cover rules are applied.
 
 **Return Shape:**
@@ -33,7 +33,7 @@ Compute cover between a single attacker (`Token | TokenDocument`) or a position 
 **Example:**
 
 ```js
-const result = sc.getCover({ attacker, target, losCheck: true });
+const result = sc.getCover({ attacker, target });
 if (result) {
   // result.cover is "none", "half", "threeQuarters", or "total"
   // result.bonus is 0|2|5|null (null for total cover)
@@ -44,8 +44,7 @@ if (result) {
 ```js
 const result = sc.getCover({
   attacker: { x: 4160, y: 3040 },
-  target: targetDoc,
-  losCheck: true
+  target: targetDoc
 });
 if (result) {
   // result.cover is "none", "half", "threeQuarters", or "total"
@@ -57,12 +56,12 @@ if (result) {
 ### Get Cover for Multiple Targets
 
 ```js
-api.getCoverForTargets({ attacker, targets?, scene?, debug?, losCheck?, activity?, includeEmbeddedCover? })
+api.getCoverForTargets({ attacker, targets?, scene?, debug?, activity?, attackMode?, includeEmbeddedCover? })
 ```
 
 Compute cover for a single attacker (`Token | TokenDocument`) or a position object (`{ x, y, elevation? }`) against multiple targets (`Token[] | TokenDocument[] | null`). If `targets` is omitted, the function defaults to the current user's targeted tokens. Returns an array of entries:
 
-The options behave the same as `getCover(...)`, including `includeEmbeddedCover` for treating embedded target cover effects as manual cover.
+The options behave the same as `getCover(...)`, including `attackMode` and `includeEmbeddedCover` for treating embedded target cover effects as manual cover.
 
 **Return Shape:**
 
@@ -77,7 +76,7 @@ The options behave the same as `getCover(...)`, including `includeEmbeddedCover`
 **Example:**
 
 ```js
-const entries = sc.getCoverForTargets({ attacker, losCheck: true });
+const entries = sc.getCoverForTargets({ attacker });
 
 for (const { target, result, los } of entries) {
   console.log(target.name, result.cover, los.hasLOS);
@@ -106,7 +105,7 @@ api.getLOS(attackerDoc, targetDoc, ctx = null)
 // returns: { hasLOS: boolean, targetLosPoints: Array<{ x: number, y: number, blocked: boolean }> } | null
 ```
 
-Check whether the target is in **line of sight (LoS)**. The LoS test uses Foundry visibility test points and checks them from the attacker's vision origin against walls. If `hasLOS` is `false`, the target is not visible and is treated as blocked. The `ctx` value is optional.
+Check whether any point of the target can be reached from the attacker's vision origin, using the walls of **Wall Type for Cover**. The `ctx` value is optional.
 
 The array `targetLosPoints` is used only for debugging purposes.
 
@@ -128,7 +127,7 @@ api.setDialogNote(dialogConfig, { cover, target, icon = "", label = "", hint = "
 ```
 
 - `dialogConfig`: `object` - The dialog configuration object provided by the dnd5e pre-roll hooks.
-- `cover`: `string | null` - The cover level associated with the note.
+- `cover`: `string | null` - The cover level associated with the note. If set, the note shows a cover selector named `simplecover5e.<target>.cover`. Simple Cover 5e does not apply the selected value; read it from the dialog's form data in a `dnd5e.build*RollConfig` hook.
 - `target`: `string | null` - The target identifier used to update an existing note for the same target.
 - `icon`: `string` - A Font Awesome class string, e.g. `"fa-solid fa-circle-info"`.
 - `label`: `string` - The note label text, e.g. `"Half Cover"`.
